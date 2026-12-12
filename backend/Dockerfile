@@ -16,7 +16,7 @@
 # Ubuntu 24.04 LTS base: ships Python 3.12 and the Pango/HarfBuzz versions
 # WeasyPrint needs for the PDF briefing, with security updates until 2029.
 
-FROM ubuntu:24.04 AS base
+FROM ubuntu:26.04 AS base
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     PYTHONDONTWRITEBYTECODE=1 \
