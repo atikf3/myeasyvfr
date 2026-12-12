@@ -30,15 +30,15 @@ const I18nContext = createContext<I18nCtx>({
 });
 
 export function LocaleProvider({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>("en");
 
   useEffect(() => {
     const stored = localStorage.getItem(LOCALE_KEY) as Locale | null;
-    if (stored && stored in MESSAGES) setLocaleState(stored);
+    if (stored && stored in MESSAGES) setLocale(stored);
   }, []);
 
-  const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
+  const changeLocale = useCallback((l: Locale) => {
+    setLocale(l);
     localStorage.setItem(LOCALE_KEY, l);
   }, []);
 
@@ -56,7 +56,7 @@ export function LocaleProvider({ children }: Readonly<{ children: React.ReactNod
     [locale],
   );
 
-  const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
+  const value = useMemo(() => ({ locale, setLocale: changeLocale, t }), [locale, changeLocale, t]);
 
   return (
     <I18nContext.Provider value={value}>
