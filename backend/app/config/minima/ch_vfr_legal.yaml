@@ -1,0 +1,61 @@
+# =============================================================================
+# Minima profile: CH/EASA legal VFR minima
+# Path in repo: backend/app/config/minima/ch_vfr_legal.yaml
+# =============================================================================
+# Reflects SERA (Standardised European Rules of the Air) VFR minima as
+# applied in Switzerland for Class E and G airspace below FL100. These are
+# REGULATORY FLOORS, not personal minima. The PIC may not fly below these.
+#
+# Class E (controlled, enroute): 5 km vis, 1500 m horizontal / 1000 ft vertical
+#   from cloud, ceiling not specifically regulated but implied by above.
+# Class G (uncontrolled, below 3000 ft AMSL or 1000 ft AGL, whichever higher):
+#   1500 m vis (day), clear of cloud.
+# Class G (above the above boundary, up to FL100): 5 km vis, 1500 m / 1000 ft.
+#
+# This profile uses the Class E / Class G >1000 ft AGL column (the common
+# enroute VFR case in Switzerland). For circuit / local Class G below
+# 1000 ft AGL use a dedicated profile.
+#
+# References:
+#   SERA.5001 (visibility & cloud clearance)
+#   AIP Switzerland GEN 1.2 / ENR 1.2
+# =============================================================================
+
+id: ch_vfr_legal
+name: "CH/EASA legal VFR (Class E & G, below FL100)"
+visibility: community
+owner_id: null
+
+thresholds:
+  # --- Visibility / cloud ----------------------------------------------------
+  # 5 km for Class E and Class G above 3000 ft AMSL / 1000 ft AGL.
+  # (Class G below 1000 ft AGL is 1500 m; not covered by this profile.)
+  visibility_min_km:    5          # below -> NOGO
+  ceiling_min_ft_agl:  1000       # 1000 ft above clouds required; lowest BKN/OVC
+
+  # --- Wind ------------------------------------------------------------------
+  # No wind limit is set by EASA regulation; these are reasonable operational
+  # defaults. Crosswind limit reflects the PA-28-161 Cadet demonstrated value.
+  wind_max_kt:          30
+  crosswind_max_kt:     17        # PA-28-161 demonstrated crosswind (AFM)
+  gust_spread_max_kt:   15
+
+  # --- Daylight: false = day VFR only (NOGO after end of civil twilight) ----
+  night_vfr_allowed: false
+
+  # --- Significant phenomena -------------------------------------------------
+  phenomena_nogo:    [TS, TSRA, GR, GS, FZRA, FZDZ, FZFG, FC, SS, DS, VA]
+  phenomena_caution: [FG, BR, RA, SHRA, SN, SHSN, DZ, FU, HZ]
+
+  # --- Informational only ----------------------------------------------------
+  qnh: info
+
+  # --- Data freshness ----------------------------------------------------------
+  metar_max_age_min:     90         # older METAR (or unknown obs time) -> INCOMPLETE
+
+  # --- CAUTION bands ---------------------------------------------------------
+  bands:
+    visibility_caution_km:   8    # 5-8 km -> CAUTION
+    ceiling_caution_ft_agl:  1500 # 1000-1500 ft -> CAUTION
+    wind_caution_kt:          25
+    crosswind_caution_kt:     14

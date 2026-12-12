@@ -1,0 +1,29 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.next/
+out/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local databases (SQLite dev DB is created on startup)
+*.db
+*.sqlite
+*.sqlite3
+
+# Build / test artifacts
+*.tsbuildinfo
+.coverage
+coverage.xml
+htmlcov/
+
+# Claude Code agent worktrees (temporary, never commit)
+.claude/worktrees/

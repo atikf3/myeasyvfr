@@ -1,0 +1,46 @@
+# =============================================================================
+# Radio frequency reference for the briefing (Switzerland VFR)
+# Path in repo: backend/app/resources/ch_frequencies.yaml
+# =============================================================================
+# A convenience lookup of common frequencies, club-overridable. The pilot still
+# enters per-flight frequencies on the flight form (Route.frequencies); this file
+# only seeds the always-on guard frequency plus suggestions surfaced when the
+# pilot hasn't listed any of their own.
+#
+# SAFETY: frequencies change via AIP / NOTAM / VAC. Only the international guard
+# frequency below is hard-coded. Every other value is a "CONFIRM ..." placeholder
+# to be filled from the current VAC — we do NOT invent safety-relevant data
+# (spec section 11). Frequencies never feed the GO/NO-GO decision (always INFO).
+#
+# kind: ATIS | GND | TWR | APP | DEP | INFO | FIS | CTR | TMA | EMERGENCY | OTHER
+# =============================================================================
+
+# Always appended to the Radio section (real, universal, safe to hard-code).
+emergency:
+  - name: "Emergency (Guard)"
+    frequency_mhz: "121.500"
+    kind: EMERGENCY
+    note: "International distress frequency — keep on standby (COM2)."
+
+# Suggestions keyed by ICAO, surfaced only when the pilot lists no frequencies of
+# their own. Fill the CONFIRM placeholders from each aerodrome's current VAC.
+aerodromes:
+  LSGL:
+    - {name: "Lausanne (La Blécherette)", frequency_mhz: "CONFIRM (VAC LSGL)", kind: TWR}
+  LSGS:
+    - {name: "Sion TWR", frequency_mhz: "CONFIRM (VAC LSGS)", kind: TWR}
+    - {name: "Sion ATIS", frequency_mhz: "CONFIRM (VAC LSGS)", kind: ATIS}
+  LSGG:
+    - {name: "Genève (Geneva)", frequency_mhz: "CONFIRM (VAC LSGG)", kind: APP}
+
+# Common airspace crossings (illustrative — the pilot adds the ones their route
+# actually transits, with the clearance reminder, on the flight form).
+airspace:
+  - name: "Bern TMA"
+    frequency_mhz: "CONFIRM (VAC / AIP)"
+    kind: TMA
+    note: "Request clearance before entering the TMA."
+  - name: "Payerne CTR"
+    frequency_mhz: "CONFIRM (VAC / AIP)"
+    kind: CTR
+    note: "Military CTR — mandatory contact; check activation (NOTAM/DABS)."

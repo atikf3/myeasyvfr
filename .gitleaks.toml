@@ -1,0 +1,13 @@
+# gitleaks configuration: the default rules plus known-safe values.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Intentional, non-secret values"
+regexes = [
+  # Development-only JWT default; production refuses to start without JWT_SECRET.
+  '''dev-only-insecure-secret-change-in-production''',
+]
+paths = [
+  '''backend/tests/fixtures/''',
+]

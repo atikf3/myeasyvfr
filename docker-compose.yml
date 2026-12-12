@@ -1,0 +1,72 @@
+# myEasyVFR — API + web frontend + Postgres.
+#
+#   cp .env.example .env        # set JWT_SECRET and POSTGRES_PASSWORD
+#   docker compose up -d --build
+#   open http://localhost:3000  (API on http://localhost:8000)
+#
+# The API applies database migrations on every start, before serving.
+# Behind a domain: set PUBLIC_API_BASE and CORS_ORIGINS in .env, then rebuild
+# the web image (the API URL is baked into the frontend bundle).
+
+name: myeasyvfr
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: myeasyvfr
+      POSTGRES_USER: myeasyvfr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myeasyvfr -d myeasyvfr"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      # The Rust engine source for the image's vfr_engine_py extension.
+      additional_contexts:
+        engine-rs: ./engine-rs
+    image: myeasyvfr-api:latest
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (at least 32 bytes)}
+      DATABASE_URL: postgresql://myeasyvfr:${POSTGRES_PASSWORD}@db:5432/myeasyvfr
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Opt-in error tracking; empty = disabled.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-}
+      # Real client IP header behind a proxy, for login rate limits (empty = TCP peer).
+      RATE_LIMIT_IP_HEADER: ${RATE_LIMIT_IP_HEADER:-}
+      # Deterministic engine: python (default) | shadow | rust. Run shadow in
+      # production first: Python answers, Rust mismatches are logged / sent to Sentry.
+      ENGINE_BACKEND: ${ENGINE_BACKEND:-python}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://localhost:8000}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+    image: myeasyvfr-web:latest
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

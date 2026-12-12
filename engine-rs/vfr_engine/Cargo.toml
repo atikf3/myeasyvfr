@@ -1,0 +1,16 @@
+[package]
+name = "vfr_engine"
+description = "Deterministic VFR briefing engine (W&B, fuel, nav log, performance). Pure, no I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "=1.12.0"
+
+[lints]
+workspace = true

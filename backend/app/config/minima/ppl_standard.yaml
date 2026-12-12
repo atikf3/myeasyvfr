@@ -1,0 +1,47 @@
+# =============================================================================
+# Minima profile: PPL standard personal minima
+# Path in repo: backend/app/config/minima/ppl_standard.yaml
+# =============================================================================
+# A reasonable starting point for a licensed PPL(A) with currency (≥3 recent
+# take-offs and landings, ≤6 months since last flight). More conservative than
+# the bare legal limits but less restrictive than the student profile.
+# Adjust with your instructor based on your actual experience and currency.
+#
+# These are PERSONAL minima — they carry no regulatory authority.
+# =============================================================================
+
+id: ppl_standard
+name: "PPL standard personal minima"
+visibility: community
+owner_id: null
+
+thresholds:
+  # --- Visibility / cloud ----------------------------------------------------
+  visibility_min_km:    8          # comfortable VFR margin above the 5 km legal floor
+  ceiling_min_ft_agl:  1200        # 200 ft above the EASA regulatory minimum
+
+  # --- Wind ------------------------------------------------------------------
+  wind_max_kt:          25
+  crosswind_max_kt:     15
+  gust_spread_max_kt:   12
+
+  # --- Daylight: false = day VFR only (NOGO after end of civil twilight) ----
+  night_vfr_allowed: false
+
+  # --- Significant phenomena -------------------------------------------------
+  phenomena_nogo:    [TS, TSRA, GR, GS, FZRA, FZDZ, FZFG, FC, SS, DS, VA]
+  phenomena_caution: [FG, BR, RA, SHRA, SN, SHSN, DZ, FU, HZ]
+
+  # --- Informational only ----------------------------------------------------
+  qnh: info
+
+  # --- Data freshness ----------------------------------------------------------
+  metar_max_age_min:     90         # older METAR (or unknown obs time) -> INCOMPLETE
+
+  # --- CAUTION bands ---------------------------------------------------------
+  bands:
+    visibility_caution_km:   10   # 8-<10 km -> CAUTION; 9999 (=10 km) is OK (reports cap at 10 km)
+    ceiling_caution_ft_agl:  2000 # 1200-2000 ft -> CAUTION
+    wind_caution_kt:          20
+    crosswind_caution_kt:     12
+    gust_spread_caution_kt:    8

@@ -1,0 +1,74 @@
+# =============================================================================
+# Per-step resource deep-links for the briefing (Switzerland VFR defaults)
+# Path in repo: backend/app/resources/ch_vfr_links.yaml
+# =============================================================================
+# These are LINKS the pilot opens, not scraped data (spec section 5c). Grouped
+# by the briefing section they attach to; the assembler injects each group into
+# the matching BriefingSection.resources.
+#
+# URLs change. Verify each before relying on it. Any item whose url starts with
+# "CONFIRM:" is a placeholder and needs a real URL filled in (often club- or
+# aerodrome-specific, or behind the skybriefing login).
+# kind: chart | webcam | official | tool
+# =============================================================================
+
+weather:
+  - label: "METAR / TAF (aviationweather.gov)"
+    url: "https://aviationweather.gov/data/metar/"
+    kind: official
+  - label: "Windy — wind / surface"
+    url: "https://www.windy.com/-Wind-wind?wind,{lat},{lon},8"
+    kind: chart
+  - label: "Windy — wind/temp aloft (FL050 ≈ 850 hPa)"
+    url: "https://www.windy.com/-Wind-wind?wind,850h,{lat},{lon},8"
+    kind: chart
+  - label: "Windy — clouds / radar"
+    url: "https://www.windy.com/-Radar-radar?radar,{lat},{lon},8"
+    kind: chart
+  - label: "MeteoSwiss aviation weather (GAFOR / LLSIGWX entry)"
+    url: "https://www.meteoswiss.admin.ch/services-and-publications/service/weather-and-climate-products/aviation-weather.html"
+    kind: official
+  - label: "GAFOR / LLSIGWX charts (skybriefing — login)"
+    url: "CONFIRM: skybriefing.com aviation charts (behind login)"
+    kind: chart
+
+airspace:
+  - label: "DABS chart"
+    url: "https://www.skybriefing.com/dabs"
+    kind: official
+  - label: "DABS archive (SHV/FSVL)"
+    url: "https://airspace.shv-fsvl.ch/"
+    kind: chart
+
+aerodromes:
+  - label: "Webcams map (Windy — pan to your aerodromes)"
+    url: "https://www.windy.com/webcams?{lat},{lon},8"
+    kind: webcam
+  - label: "Lausanne LSGL webcam — North view"
+    url: "https://www.windy.com/webcams/1350245328"
+    kind: webcam
+  - label: "Lausanne LSGL webcam — South view"
+    url: "https://www.windy.com/webcams/1350245436"
+    kind: webcam
+  - label: "Swiss aerodrome webcams directory"
+    url: "CONFIRM: club / aerodrome webcam directory (e.g. roundshot / aerodrome sites)"
+    kind: webcam
+  - label: "VAC / approach plates (skybriefing eVFR — login)"
+    url: "CONFIRM: skybriefing eVFR Manual or club plates"
+    kind: official
+
+notam:
+  - label: "NOTAM (skybriefing)"
+    url: "https://www.skybriefing.com/"
+    kind: official
+
+admin:
+  - label: "Aerogest (annonce de vol)"
+    url: "CONFIRM: club Aerogest instance (aerogest-reservation.com/...)"
+    kind: tool
+  - label: "Avis de vol - Lausanne (La Blecherette)"
+    url: "CONFIRM: Lausanne airport avis de vol page"
+    kind: official
+  - label: "Flight plan filing"
+    url: "https://www.skybriefing.com/"
+    kind: official

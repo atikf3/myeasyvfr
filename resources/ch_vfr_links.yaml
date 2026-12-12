@@ -1,0 +1,65 @@
+# =============================================================================
+# Per-step resource deep-links for the briefing (Switzerland VFR defaults)
+# Path in repo: backend/app/resources/ch_vfr_links.yaml
+# =============================================================================
+# These are LINKS the pilot opens, not scraped data (spec section 5c). Grouped
+# by the briefing section they attach to; the assembler injects each group into
+# the matching BriefingSection.resources.
+#
+# URLs change. Verify each before relying on it. Any item whose url starts with
+# "CONFIRM:" is a placeholder and needs a real URL filled in (often club- or
+# aerodrome-specific, or behind the skybriefing login).
+# kind: chart | webcam | official | tool
+# =============================================================================
+
+weather:
+  - label: "METAR / TAF (aviationweather.gov)"
+    url: "https://aviationweather.gov/data/metar/"
+    kind: official
+  - label: "Windy (wind / wind barbs)"
+    url: "https://www.windy.com/"
+    kind: chart
+  - label: "GAFOR"
+    url: "CONFIRM: via skybriefing.com (login) or MeteoSwiss aviation"
+    kind: chart
+  - label: "LLSIGWX (low-level significant weather chart)"
+    url: "CONFIRM: via skybriefing.com (login)"
+    kind: chart
+  - label: "MeteoSwiss"
+    url: "https://www.meteoswiss.admin.ch/"
+    kind: official
+
+airspace:
+  - label: "DABS chart"
+    url: "https://www.skybriefing.com/dabs"
+    kind: official
+  - label: "DABS archive (SHV/FSVL)"
+    url: "https://airspace.shv-fsvl.ch/"
+    kind: chart
+
+aerodromes:
+  - label: "Departure aerodrome webcam"
+    url: "CONFIRM: departure aerodrome webcam URL"
+    kind: webcam
+  - label: "Destination aerodrome webcam"
+    url: "CONFIRM: destination aerodrome webcam URL"
+    kind: webcam
+  - label: "VAC / approach plates"
+    url: "CONFIRM: skybriefing eVFR Manual or club plates"
+    kind: official
+
+notam:
+  - label: "NOTAM (skybriefing)"
+    url: "https://www.skybriefing.com/"
+    kind: official
+
+admin:
+  - label: "Aerogest (annonce de vol)"
+    url: "CONFIRM: club Aerogest instance (aerogest-reservation.com/...)"
+    kind: tool
+  - label: "Avis de vol - Lausanne (La Blecherette)"
+    url: "CONFIRM: Lausanne airport avis de vol page"
+    kind: official
+  - label: "Flight plan filing"
+    url: "https://www.skybriefing.com/"
+    kind: official
