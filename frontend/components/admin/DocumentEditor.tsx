@@ -303,8 +303,9 @@ function ConfirmBox({
 }>) {
   const { t } = useT();
   return (
-    <div role="dialog" aria-label={title}
-      className="rounded-xl border border-[var(--caution)]/50 bg-[var(--caution)]/10 p-4 text-[12px]">
+    // Inline, non-modal confirmation: an open <dialog> kept in the normal flow.
+    <dialog open aria-label={title}
+      className="static m-0 w-full max-w-none text-[color:inherit] rounded-xl border border-[var(--caution)]/50 bg-[var(--caution)]/10 p-4 text-[12px]">
       <h3 className="mb-1 text-[13px] font-bold">{title}</h3>
       {children}
       <div className="mt-3 flex gap-2">
@@ -314,6 +315,6 @@ function ConfirmBox({
         </button>
         <button onClick={onCancel} className={btn}>{t("admin_cancel")}</button>
       </div>
-    </div>
+    </dialog>
   );
 }

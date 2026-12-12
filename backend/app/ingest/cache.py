@@ -29,6 +29,7 @@ import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import cast
 
 from ..models.weather import MetarDecoded, TafDecoded
 from .dabs import DabsProvider, DabsResult
@@ -212,4 +213,5 @@ class CachedDabsProvider:
             self.inner.fetch,
             cacheable=lambda d: d.available, refresh=self.refresh,
         )
-        return dataclasses.replace(r.value, fetched_at=r.fetched_at, from_cache=r.from_cache)
+        out = dataclasses.replace(r.value, fetched_at=r.fetched_at, from_cache=r.from_cache)
+        return cast(DabsResult, out)

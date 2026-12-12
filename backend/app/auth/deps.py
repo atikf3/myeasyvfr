@@ -50,7 +50,7 @@ def is_effective_admin(user: UserRow) -> bool:
     return bool(user.is_admin) or user.email.lower() in settings.admin_emails()
 
 
-async def require_admin(user: Annotated[UserRow, Depends(get_current_user)]) -> UserRow:
+def require_admin(user: Annotated[UserRow, Depends(get_current_user)]) -> UserRow:
     """401 when not logged in (via get_current_user), 403 when not an admin."""
     if not is_effective_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
