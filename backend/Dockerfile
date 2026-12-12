@@ -33,7 +33,7 @@ RUN apt-get update \
 # multi-arch official image (no curl | sh). The wheel is built on the same Ubuntu
 # base as the runtime, so its glibc requirement matches the runtime by
 # construction (a Debian-trixie build could need a newer glibc than 24.04 has).
-FROM rust:1.97.0-slim-bookworm AS rust-toolchain
+FROM rust:1.100.1-slim-bookworm AS rust-toolchain
 
 FROM base AS rust-build
 RUN apt-get update \
