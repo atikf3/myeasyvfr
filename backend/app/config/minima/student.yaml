@@ -1,0 +1,48 @@
+# =============================================================================
+# Minima profile: student / conservative VFR  (community default)
+# Path in repo: backend/app/config/minima/student.yaml
+# =============================================================================
+# These are PERSONAL minima, NOT regulatory limits, and are deliberately
+# stricter than legal VFR minima. Treat as a starting point and set your real
+# numbers WITH YOUR INSTRUCTOR. Consumed by engine/minima.py (spec section 6.4).
+#
+# Engine logic: a value worse than the *_min / better-than-max threshold -> NOGO.
+# If a CAUTION band is defined, values between the band and the hard limit -> CAUTION.
+# Overall flag = worst row.
+# =============================================================================
+
+id: student
+name: "Student / conservative VFR"
+visibility: community
+owner_id: null
+
+thresholds:
+  # --- Visibility / cloud ----------------------------------------------------
+  visibility_min_km:     10         # below -> NOGO
+  ceiling_min_ft_agl:  1500         # lowest BKN/OVC base above field; below -> NOGO
+
+  # --- Wind (surface, dep + dest) --------------------------------------------
+  wind_max_kt:           20         # total steady wind
+  crosswind_max_kt:      12         # student limit; PA-28-161 demonstrated ~17 kt
+  gust_spread_max_kt:    10         # gust minus steady
+
+  # --- Daylight: false = day VFR only (NOGO after end of civil twilight) ----
+  night_vfr_allowed: false
+
+  # --- Significant phenomena (METAR/TAF present-weather codes) ---------------
+  phenomena_nogo:    [TS, TSRA, GR, GS, FZRA, FZDZ, FZFG, FC, SS, DS, VA]
+  phenomena_caution: [FG, BR, RA, SHRA, SN, SHSN, DZ, FU, HZ]
+
+  # --- Informational only ----------------------------------------------------
+  qnh: info                         # altimeter setting, never a NOGO on its own
+
+  # --- Data freshness ----------------------------------------------------------
+  metar_max_age_min:     90         # older METAR (or unknown obs time) -> INCOMPLETE
+
+  # --- Optional CAUTION bands (engine interpolates OK -> CAUTION -> NOGO) -----
+  bands:
+    # visibility_caution_km removed: >=10 km -> OK, <10 km -> NOGO
+    # (METAR "10 km" comes from 9999 = "10 km or more", so don't flag it CAUTION)
+    ceiling_caution_ft_agl: 2500    # 1500-2500 ft -> CAUTION, <1500 -> NOGO
+    wind_caution_kt:          15    # 15-20 kt -> CAUTION
+    crosswind_caution_kt:      8    # 8-12 kt -> CAUTION

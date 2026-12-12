@@ -1,0 +1,247 @@
+{#- One-page A4 briefing sheet (spec sections 1 and 3).
+
+  `layout` comes from render/pdf.py's fit-to-page loop:
+    scale  multiplies every type size and spacing (1.0 = base, 8pt body)
+    links  show per-section resource links (clickable in the PDF)
+    split  let long sections continue into the next column (heading kept with
+           its first rows; a row is never split)
+  Without `layout` (the /briefing.html view) the base layout is used.
+  Content is never dropped by the layout: rows, notes and sources always render.
+  Notes flow inline after their value and only wrap when long.
+-#}
+{%- set L = layout or {"scale": 1.0, "links": true, "split": false} -%}
+{#- Type sizes scale with the layout but never drop below 5pt (legibility floor). #}
+{%- macro pt(x) %}{{ "%.2f"|format([x * L.scale, 5.0]|max) }}pt{% endmacro -%}
+{%- macro mm(x) %}{{ "%.2f"|format(x * L.scale) }}mm{% endmacro -%}
+{%- set r = b.flight.route -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFR Briefing — {{ b.aircraft_label }}</title>
+<style>
+  :root {
+    --ok: #1a7f37; --incomplete: #4338ca; --caution: #a85f00; --nogo: #b3261e; --info: #6b7075;
+    --ink: #16181a; --muted: #5d6166; --line: #d9dcdf; --faint: #eef0f2;
+  }
+  * { box-sizing: border-box; }
+  @page {
+    size: A4; margin: {{ mm(7) }} {{ mm(8) }} 10mm;
+    {%- if layout %}
+    {#- PDF only: the disclaimer lives in the page margin (on every page, costs no
+        body space). The HTML view keeps the in-page <footer> instead, since not
+        every browser prints page-margin boxes. #}
+    @bottom-left { content: "{{ b.disclaimer | replace('\\', '') | replace('"', "'") }}";
+                   width: 80%; vertical-align: top; padding-top: 1.5mm;
+                   font: 5.6pt/1.3 "Inter", "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", sans-serif;
+                   color: #5d6166; }
+    @bottom-right { content: "page " counter(page) " / " counter(pages);
+                    vertical-align: top; padding-top: 1.5mm;
+                    font: 6pt "Inter", "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", sans-serif;
+                    color: #5d6166; }
+    {%- endif %}
+  }
+  html { background: #fff; }
+  body {
+    margin: 0; color: var(--ink);
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", sans-serif;
+    font-size: {{ pt(8) }}; line-height: {{ 1.22 if L.scale > 0.9 else 1.15 }};
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  @media screen {
+    html { background: #e9ebee; }
+    .sheet { max-width: 210mm; margin: 16px auto; padding: 7mm 8mm 9mm;
+             background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+  }
+  @media screen and (max-width: 640px) {
+    .sheet { margin: 0; padding: 16px; box-shadow: none; }
+    .cols { column-count: 1 !important; }
+  }
+
+  /* ---- header ---------------------------------------------------------- */
+  header { display: flex; justify-content: space-between; align-items: flex-start;
+           gap: {{ mm(4) }}; border-bottom: 1.5pt solid var(--ink);
+           padding-bottom: {{ mm(1.6) }}; }
+  .kicker { font-size: {{ pt(6.5) }}; font-weight: 700; letter-spacing: .08em;
+            color: var(--muted); text-transform: uppercase; }
+  .title { font-size: {{ pt(13) }}; font-weight: 700; line-height: 1.15; }
+  .sub { font-size: {{ pt(7.5) }}; color: var(--muted); margin-top: {{ mm(0.4) }}; }
+  .sub b { color: var(--ink); }
+  .verdict { text-align: right; flex: none; }
+  .badge { display: inline-block; padding: {{ mm(1.2) }} {{ mm(3.5) }}; border-radius: 3pt;
+           font-weight: 800; font-size: {{ pt(13) }}; letter-spacing: .04em; color: #fff; }
+  .verdict .lbl { font-size: {{ pt(6) }}; color: var(--muted); text-transform: uppercase;
+                  letter-spacing: .08em; margin-top: {{ mm(0.6) }}; }
+  .badge.OK { background: var(--ok); }
+  .badge.INCOMPLETE { background: var(--incomplete); }
+  .badge.CAUTION { background: var(--caution); }
+  .badge.NOGO { background: var(--nogo); }
+  .badge.INFO { background: var(--info); }
+
+  .drivers { margin: {{ mm(1.4) }} 0 0; font-size: {{ pt(6.8) }}; color: var(--muted); }
+  .chip { display: inline-block; border-radius: 2pt; padding: 0 {{ mm(1.2) }};
+          margin: 0 {{ mm(0.8) }} {{ mm(0.6) }} 0; font-weight: 700; color: #fff; white-space: nowrap; }
+  .chip.OK { background: var(--ok); } .chip.CAUTION { background: var(--caution); }
+  .chip.INCOMPLETE { background: var(--incomplete); }
+  .unchecked { font-size: {{ pt(7) }}; font-weight: 700; color: var(--incomplete); white-space: nowrap; }
+  .chip.NOGO { background: var(--nogo); }
+
+  .demo { margin-top: {{ mm(1.4) }}; padding: {{ mm(0.9) }} {{ mm(2) }};
+          border: .75pt solid var(--caution); border-radius: 2pt; background: #fff4e5;
+          color: var(--caution); font-weight: 700; font-size: {{ pt(7.2) }}; }
+
+  /* ---- body: two balanced columns in protocol order -------------------- */
+  .cols { column-count: 2; column-gap: {{ mm(4) }}; margin-top: {{ mm(2) }}; }
+  section { {% if L.split %}break-inside: auto;{% else %}break-inside: avoid; page-break-inside: avoid;{% endif %}
+            border: .5pt solid var(--line); border-left: 2.4pt solid var(--info);
+            border-radius: 2pt; padding: {{ mm(1.1) }} {{ mm(1.8) }} {{ mm(1) }};
+            margin: 0 0 {{ mm(1.5) }}; }
+  section.OK { border-left-color: var(--ok); }
+  section.CAUTION { border-left-color: var(--caution); }
+  section.INCOMPLETE { border-left-color: var(--incomplete); }
+  section.NOGO { border-left-color: var(--nogo); }
+  th { text-align: left; font-size: {{ pt(8.4) }}; font-weight: 700; padding: 0 0 {{ mm(0.6) }}; }
+  .pill { float: right; font-size: {{ pt(6) }}; font-weight: 800; padding: 0 {{ mm(1.2) }};
+          border-radius: 6pt; color: #fff; letter-spacing: .03em; margin-left: {{ mm(2) }}; }
+  .pill.OK { background: var(--ok); } .pill.CAUTION { background: var(--caution); }
+  .pill.INCOMPLETE { background: var(--incomplete); }
+  .pill.NOGO { background: var(--nogo); }
+  .pill.INFO { background: none; color: var(--info); border: .5pt solid var(--line); }
+
+  table { width: 100%; border-collapse: collapse; }
+  tbody tr + tr td { border-top: .4pt solid var(--faint); }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  td { padding: {{ mm(0.25) }} 0; vertical-align: top; }
+  td.label { color: var(--muted); padding-right: {{ mm(1.5) }}; width: 32%; }
+  td.value { font-weight: 600; }
+  td.thr { color: var(--muted); text-align: right; white-space: nowrap; padding-left: {{ mm(1.2) }}; }
+  td.flag { text-align: right; white-space: nowrap; padding-left: {{ mm(1.2) }};
+            font-weight: 800; font-size: {{ pt(6.6) }}; }
+  td.flag.OK { color: var(--ok); } td.flag.CAUTION { color: var(--caution); }
+  td.flag.INCOMPLETE { color: var(--incomplete); }
+  td.flag.NOGO { color: var(--nogo); }
+  td.chk { width: {{ mm(3.2) }}; font-size: {{ pt(8.5) }}; line-height: 1; }
+  tr.done td.chk { color: var(--ok); }
+  .note { color: var(--muted); font-weight: 400; font-style: italic; font-size: {{ pt(7) }}; }
+
+  /* column tables (nav log): numbers right-aligned, tabular figures */
+  table.grid { font-variant-numeric: tabular-nums; }
+  table.grid th.sec { padding-bottom: {{ mm(0.6) }}; }
+  table.grid tr.colh th, table.grid tr.unit th {
+    text-align: right; font-weight: 700; font-size: {{ pt(6.8) }}; color: var(--muted);
+    padding: 0 0 0 {{ mm(1) }}; white-space: nowrap; }
+  table.grid tr.unit th { font-weight: 400; font-size: {{ pt(6) }}; padding-bottom: {{ mm(0.4) }};
+    border-bottom: .5pt solid var(--line); }
+  table.grid td { text-align: right; padding: {{ mm(0.3) }} 0 {{ mm(0.3) }} {{ mm(1) }}; white-space: nowrap; }
+  table.grid td:first-child, table.grid tr.colh th:first-child, table.grid tr.unit th:first-child {
+    text-align: left; padding-left: 0; white-space: normal; color: var(--muted); }
+  table.grid tfoot td { font-weight: 700; border-top: .5pt solid var(--ink); }
+  table.grid tfoot td:first-child { color: var(--ink); }
+  .unavail { margin-top: {{ mm(0.6) }}; color: var(--caution); font-weight: 700;
+             font-size: {{ pt(7) }}; }
+  .links { margin-top: {{ mm(0.6) }}; font-size: {{ pt(6.6) }}; }
+  .links a { color: #1a5fb4; text-decoration: none; margin-right: {{ mm(2) }}; white-space: nowrap; }
+  .src { margin-top: {{ mm(0.5) }}; color: var(--muted); font-size: {{ pt(6.2) }}; }
+
+  footer { margin-top: {{ mm(0.5) }}; padding-top: {{ mm(1) }}; border-top: .5pt solid var(--line);
+           color: var(--muted); font-size: {{ pt(6.6) }}; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div>
+      <div class="kicker">VFR Pre-Flight Briefing</div>
+      <div class="title">{{ b.aircraft_label }}</div>
+      <div class="sub">
+        <b>{{ r.departure }} → {{ r.destination }}</b>{% if r.alternate %} · altn <b>{{ r.alternate }}</b>{% endif %}
+        · {{ "%.0f"|format(r.cruise_altitude_ft) }} ft · {{ "%.0f"|format(r.cruise_tas_kt) }} kt TAS
+        · generated {{ b.generated_at.strftime("%Y-%m-%d %H:%M") }}Z
+      </div>
+    </div>
+    <div class="verdict">
+      {%- set demo_nv = b.demo_data and b.overall.value in ("OK", "INFO", "INCOMPLETE") %}
+      <div class="badge {{ b.overall.value }}">{{ "DEMO — not a verdict" if demo_nv else b.overall.value }}</div>
+      <div class="lbl">overall</div>
+    </div>
+  </header>
+
+  {%- set drivers = b.sections | rejectattr("flag.value", "equalto", "INFO") | list %}
+  {%- if drivers %}
+  <div class="drivers">
+    {%- for s in drivers %}<span class="chip {{ s.flag.value }}">{{ s.title.split(" (")[0] }} · {{ s.flag.value }}</span>{% endfor %}
+    {%- set unchecked = b.sections | selectattr("flag.value", "equalto", "INCOMPLETE") | list %}
+    {%- if unchecked %}
+    <span class="unchecked">Not checked: {{ unchecked | map(attribute="title") | map("replace", " (airspace restrictions)", "") | join(", ") }} — verify manually before flight.</span>
+    {%- endif %}
+  </div>
+  {%- endif %}
+
+  {%- if b.demo_data %}
+  <div class="demo">⚠ DEMO DATA — aircraft profile not verified against the AFM. Not usable for real flight planning.</div>
+  {%- endif %}
+
+  <div class="cols">
+    {%- for s in b.sections %}
+    <section class="{{ s.flag.value }}">
+      {%- if s.table %}
+      {#- Column table (e.g. nav log). Heading + column headers repeat if it continues in the next column. #}
+      {%- set ncol = s.table.columns | length %}
+      <table class="grid">
+        <thead>
+          <tr><th class="sec" colspan="{{ ncol }}"><span class="pill {{ s.flag.value }}">{{ s.flag.value }}</span>{{ s.title }}</th></tr>
+          <tr class="colh">{% for c in s.table.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+          {%- if s.table.units %}
+          <tr class="unit">{% for u in s.table.units %}<th>{{ u }}</th>{% endfor %}</tr>
+          {%- endif %}
+        </thead>
+        <tbody>
+          {%- for row in s.table.rows %}
+          <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+          {%- endfor %}
+        </tbody>
+        {%- if s.table.footer %}
+        <tfoot><tr>{% for cell in s.table.footer %}<td>{{ cell }}</td>{% endfor %}</tr></tfoot>
+        {%- endif %}
+      </table>
+      {%- else %}
+      <table>
+        {#- Heading in <thead>: repeated if a long section continues in the next column. #}
+        <thead><tr><th colspan="5"><span class="pill {{ s.flag.value }}">{{ s.flag.value }}</span>{{ s.title }}</th></tr></thead>
+        <tbody>
+        {#- Print compaction (render/compact.py): repeated INFO rows fold into one, repeated
+            INFO notes print as a ditto mark; flagged and checkable rows are never folded.
+            The DEMO DATA banner already carries the unverified-profile reason. #}
+        {%- for item in s.items | compact(("Profile verification",) if b.demo_data else ()) %}
+        {%- set is_done = item.checkable and (s.title ~ '::' ~ item.label) in checked %}
+        {#- INFO rows carry no verdict; INCOMPLETE rows already say "not retrieved" / "⚠ out of
+            coverage" and the section pill + header "Not checked" line name the flag, so the
+            (wide) word is left out of the row to keep the sheet on one page. #}
+        {%- set rowflag = item.flag if item.flag and item.flag not in ("INFO", "INCOMPLETE") else none %}
+        <tr{% if is_done %} class="done"{% endif %}>
+          {%- if item.checkable %}<td class="chk">{{ '☑' if is_done else '☐' }}</td>{% endif %}
+          <td class="label">{{ item.label }}</td>
+          <td class="value">{{ item.value }}{% if item.note %} <span class="note">— {{ item.note }}</span>{% endif %}</td>
+          <td class="thr">{{ item.threshold or "" }}</td>
+          <td class="flag {{ rowflag or '' }}">{{ rowflag or "" }}</td>
+        </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+      {%- endif %}
+      {%- if not s.available %}<div class="unavail">⚠ {{ s.note or "Source unavailable — verify manually." }}</div>{% endif %}
+      {%- if L.links and s.resources %}
+      <div class="links">{% for res in s.resources %}<a href="{{ res.url }}">{{ res.label }} ↗</a> {% endfor %}</div>
+      {%- endif %}
+      {%- if s.source %}<div class="src">{{ s.source }}</div>{% endif %}
+    </section>
+    {%- endfor %}
+  </div>
+
+  {%- if not layout %}
+  <footer>{{ b.disclaimer }}</footer>
+  {%- endif %}
+</div>
+</body>
+</html>

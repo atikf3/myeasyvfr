@@ -1,0 +1,94 @@
+# =============================================================================
+# Community aircraft profile: HB-OJI  (Piper PA-28-161 Cadet)
+# Path in repo: backend/app/config/aircraft/HBOJI.yaml
+# =============================================================================
+# !!! NOT YET VERIFIED — NOT FOR FLIGHT PLANNING !!!
+#
+# Provenance: mass, station and envelope figures are from the club's ForeFlight
+# "Normal" W&B profile for HB-OJI (Aéroclub de Lausanne), as recorded in
+# CHANGELOG 0.8.2 (2026-06-19). The 0.8.2 edit of this file was never
+# committed; the values were re-applied from that changelog record on
+# 2026-11-26. If the original local file still exists, diff it against this one.
+#
+# Still required before  verified: true  (spec section 11):
+#   1. Human check of EVERY value against the current AFM + HB-OJI weighing report.
+#   2. CG envelope light-weight bound: the 1600 lb vertices are a carried-over
+#      placeholder — 0.8.2 did not record the lower weight limit. Take it from
+#      the AFM envelope chart.
+#   3. Baggage max_weight_lb (200 lb is a typical-PA-28 placeholder).
+#   4. Club reserve policy (engine assumes 30 min VFR day) and whether the club
+#      fuel plan carries a separate taxi row.
+#
+# Recorded in 0.8.2 but NOT modelled by the engine yet (kept here as comments
+# so nothing looks enforced that isn't):
+#   max ramp weight       2332 lb
+#   max zero-fuel weight  2037 lb
+#   taxi/start/takeoff    1.17 USG
+#
+# The engine/UI MUST refuse "usable for flight" while verified: false and show a
+# "demo data" banner (spec section 9, guardrails).
+# =============================================================================
+
+id: hboji-community
+visibility: community
+owner_id: null
+forked_from: null
+source: "ForeFlight 'Normal' W&B profile HB-OJI, Aéroclub de Lausanne (CHANGELOG 0.8.2) — verify against AFM"
+verified: false                     # <<< set true only after AFM check
+
+aircraft:
+  registration: "HB-OJI"
+  type: "PA-28-161 Cadet"           # Warrior II-based trainer, 160 hp Lycoming O-320
+
+  # --- Mass (lb) -------------------------------------------------------------
+  empty_weight_lb: 1445.5           # 0.8.2 (ForeFlight) — confirm vs weighing report
+  empty_arm_in:      85.9           # 0.8.2 (ForeFlight) — confirm vs weighing report
+  mtow_lb:         2325.0           # 0.8.2 confirmed
+
+  # --- Fuel ------------------------------------------------------------------
+  fuel_burn_gph:      9.0           # owner figure — CONFIRM with club
+  usable_fuel_usg:   48.0           # 0.8.2 confirmed
+  fuel_arm_in:       95.0           # 0.8.2 confirmed
+  avgas_lb_per_usg:   6.0           # AvGas 100LL standard density
+
+  # --- Stations (arm in inches aft of datum) ---------------------------------
+  # HB-OJI has rear seats despite the Cadet trainer spec (confirmed by owner, 0.8.2).
+  stations:
+    - name: front_seats
+      arm_in: 80.5                  # 0.8.2 confirmed
+      max_weight_lb: null
+    - name: rear_seats
+      arm_in: 118.1                 # 0.8.2 confirmed
+      max_weight_lb: null
+    - name: baggage
+      arm_in: 142.8                 # 0.8.2 confirmed (baggage/cargo station 1)
+      max_weight_lb: 200.0          # <<< AFM — placeholder, CONFIRM
+
+  # --- CG envelope: polygon of (weight_lb, cg_in) ----------------------------
+  # From 0.8.2 (ForeFlight limits): forward 83.0" up to 1950 lb, ramping to
+  # 87.0" at 2325 lb; aft flat at 93.0".
+  cg_envelope:
+    vertices:
+      - [1600.0, 83.0]              # <<< light-weight bound is a PLACEHOLDER — AFM
+      - [1950.0, 83.0]              # forward limit kink (0.8.2)
+      - [2325.0, 87.0]              # forward limit at MTOW (0.8.2)
+      - [2325.0, 93.0]              # aft limit at MTOW (0.8.2)
+      - [1600.0, 93.0]              # <<< light-weight bound is a PLACEHOLDER — AFM
+
+  # --- Performance (optional): AFM charts, digitised -------------------------
+  # Not filled in: take these ONLY from HB-OJI's AFM (section 5 performance
+  # charts), at maximum weight (conservative). Until then the briefing says
+  # "no AFM table in profile" instead of estimating. Distances over a 50 ft
+  # obstacle, metres; rows = pressure altitudes, columns = temperatures.
+  # Lookups interpolate inside the grid and never extrapolate.
+  #
+  # performance:
+  #   takeoff_distance_50ft:
+  #     weight_lb: 2325
+  #     source: "AFM HB-OJI section 5, fig. <n>"
+  #     pressure_altitudes_ft: [0, 2000, 4000, 6000]
+  #     temperatures_c: [0, 10, 20, 30, 40]
+  #     distances_m:
+  #       - [<from AFM>, ...]   # one row per pressure altitude
+  #   landing_distance_50ft:
+  #     ...same shape...

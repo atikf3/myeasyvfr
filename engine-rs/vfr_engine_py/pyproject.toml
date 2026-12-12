@@ -1,0 +1,12 @@
+[build-system]
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
+
+[project]
+name = "vfr_engine_py"
+version = "0.1.0"
+description = "Rust port of the myEasyVFR deterministic engine (phases 1-2; optional runtime backend behind ENGINE_BACKEND)"
+requires-python = ">=3.12"
+
+[tool.maturin]
+module-name = "vfr_engine_py"

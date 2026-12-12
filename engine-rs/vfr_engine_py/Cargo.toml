@@ -1,0 +1,19 @@
+[package]
+name = "vfr_engine_py"
+description = "Thin PyO3 binding of vfr_engine, for differential testing against the Python engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "vfr_engine_py"
+crate-type = ["cdylib"]
+
+[dependencies]
+vfr_engine = { path = "../vfr_engine" }
+pyo3 = { version = "=0.30.1", features = ["abi3-py312", "extension-module"] }
+
+[lints]
+workspace = true

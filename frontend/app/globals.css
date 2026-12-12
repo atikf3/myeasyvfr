@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Dark is the default (night) theme. The light (day) theme overrides the same
+   tokens under [data-theme="light"] — every component reads these vars, so the
+   toggle is purely a token swap. See ThemeToggle + the no-flash init script. */
+:root,
+:root[data-theme="dark"] {
+  --bg: #0b1020;
+  --panel: #121a30;
+  --panel-2: #182142;
+  --ink: #eef2ff;
+  --muted: #9aa6c7;
+  --line: #26314f;
+  --accent: #4f8cff;
+  --ok: #22c55e;
+  --incomplete: #818cf8;
+  --caution: #f59e0b;
+  --nogo: #ef4444;
+  --info: #64748b;
+  --grid-dot: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="light"] {
+  --bg: #eef2f9;
+  --panel: #ffffff;
+  --panel-2: #e7edf8;
+  --ink: #0f1b33;
+  --muted: #566b8f;
+  --line: #d2dbec;
+  --accent: #2f6fe0;
+  --ok: #15a34a;
+  --incomplete: #4338ca;
+  --caution: #c2740a;
+  --nogo: #dc2626;
+  --info: #64748b;
+  --grid-dot: rgba(15, 27, 51, 0.06);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+/* Subtle aviation grid backdrop */
+.bg-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}

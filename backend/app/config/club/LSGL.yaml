@@ -1,0 +1,42 @@
+# =============================================================================
+# Club configuration: Aéroclub de Lausanne (home aerodrome LSGL) — spec P5
+# Path in repo: backend/app/config/club/LSGL.yaml
+#
+# Looked up by the flight's departure ICAO (file name = ICAO). Rendered into the
+# "Route briefing" section as INFO rows; never feeds the GO/NO-GO verdict.
+#
+# SAFETY (spec section 11): procedures, altitudes and links in this file MUST
+# come from the club and the current VAC/AIP. Do NOT fill them from memory or
+# from a generic source. Until the club supplies them, sections stay empty and
+# the briefing says "not on file — brief from the current VAC".
+#
+# Radio frequencies are NOT kept here: they live in
+# resources/ch_frequencies.yaml (aerodromes.LSGL) so there is one source of
+# truth. Admin links (Aerogest annonce de vol, avis de vol) live in
+# resources/ch_vfr_links.yaml (admin) and render in "Flight announcement".
+#
+# Any url starting with "CONFIRM:" is a placeholder and is not rendered as a
+# link; the briefing shows "link not yet configured" instead.
+# =============================================================================
+
+club:
+  name: "Aéroclub de Lausanne"
+  icao_home: "LSGL"
+
+# Departure / arrival / transit procedures. EMPTY until supplied by the club.
+# Template for one entry (phase: departure | arrival | special):
+#
+#   - phase: departure
+#     label: "<procedure name as published>"
+#     description: "<route, altitudes (ft QNH), reporting points, as on the VAC>"
+#     note: "<source + date, e.g. 'VAC LSGL AIRAC 2026-xx'>"
+sector_procedures: []
+
+# Club pre-flight references shown in the route briefing.
+checklist:
+  - item: "VAC LSGL (current AIRAC)"
+    url: "CONFIRM: club or skybriefing eVFR link to the current LSGL VAC"
+    note: "Departure/arrival routes, circuit altitude, CTR limits."
+  - item: "Club notices (Aéroclub de Lausanne)"
+    url: "CONFIRM: club website / notices page"
+    note: "Aerodrome notices, aircraft status."
