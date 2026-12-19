@@ -9,12 +9,12 @@
 # the bundle at build time (NEXT_PUBLIC_API_BASE). Rebuild to change it, and
 # list this site's origin in the API's CORS_ORIGINS.
 
-FROM node:22-bookworm-slim AS deps
+FROM node:25-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --ignore-scripts
 
-FROM node:22-bookworm-slim AS build
+FROM node:25-bookworm-slim AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
