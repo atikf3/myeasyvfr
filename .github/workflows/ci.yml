@@ -353,7 +353,7 @@ jobs:
 
       # Right before the scan: the ephemeral token is short-lived. Exports SONAR_TOKEN.
       - name: SonarCloud authentication (OIDC)
-        uses: SonarSource/sonarqube-auth-action@a0aa643acde4162396015b4f12536c1b9c4aab82 # v1.1.0
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
 
       - name: SonarCloud scan
         # v8.5.1 (commit 70bad232163b09d998ea0707ee80c0ec80798c16).
